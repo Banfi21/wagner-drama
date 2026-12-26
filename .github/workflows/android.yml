@@ -1,0 +1,41 @@
+name: Construir Wagner Drama
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extrair projeto
+        run: unzip -q Wagner_Drama_Projeto_Inicial.zip
+
+      - name: Compilar aplicativo
+        working-directory: WagnerDrama
+        run: gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wagner-Drama-APK
+          path: WagnerDrama/app/build/outputs/apk/debug/app-debug.apk
