@@ -3,7 +3,8 @@ name: Construir Wagner Drama
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   construir:
@@ -24,8 +25,10 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Preparar Android
-        uses: android-actions/setup-android@v3
+      - name: Preparar Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extrair projeto
         run: unzip -q Wagner_Drama_Projeto_Inicial.zip
@@ -34,7 +37,7 @@ jobs:
         working-directory: WagnerDrama
         run: gradle assembleDebug
 
-      - name: Guardar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: Wagner-Drama-APK
